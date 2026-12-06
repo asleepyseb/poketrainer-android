@@ -14,33 +14,33 @@ import androidx.compose.ui.unit.dp
 fun pokemonTypeColor(tipo: String): Color {
     return when (tipo.trim().lowercase()) {
         "normal" -> Color(0xFFA8A77A)
-        "fuego", "fire" -> Color(0xFFEE8130)
-        "agua", "water" -> Color(0xFF6390F0)
-        "planta", "grass" -> Color(0xFF7AC74C)
-        "eléctrico", "electrico", "electric" -> Color(0xFFF7D02C)
-        "hielo", "ice" -> Color(0xFF96D9D6)
-        "lucha", "fighting" -> Color(0xFFC22E28)
-        "veneno", "poison" -> Color(0xFFA33EA1)
-        "tierra", "ground" -> Color(0xFFE2BF65)
-        "volador", "flying" -> Color(0xFFA98FF3)
-        "psíquico", "psiquico", "psychic" -> Color(0xFFF95587)
-        "bicho", "bug" -> Color(0xFFA6B91A)
-        "roca", "rock" -> Color(0xFFB6A136)
-        "fantasma", "ghost" -> Color(0xFF735797)
-        "dragón", "dragon" -> Color(0xFF6F35FC)
-        "siniestro", "dark" -> Color(0xFF705746)
-        "acero", "steel" -> Color(0xFFB7B7CE)
-        "hada", "fairy" -> Color(0xFFD685AD)
+        "fuego" -> Color(0xFFEE8130)
+        "agua" -> Color(0xFF6390F0)
+        "planta"-> Color(0xFF7AC74C)
+        "eléctrico", "electrico" -> Color(0xFFF7D02C)
+        "hielo" -> Color(0xFF96D9D6)
+        "lucha" -> Color(0xFFC22E28)
+        "veneno" -> Color(0xFFA33EA1)
+        "tierra"-> Color(0xFFE2BF65)
+        "volador" -> Color(0xFFA98FF3)
+        "psíquico", "psiquico" -> Color(0xFFF95587)
+        "bicho" -> Color(0xFFA6B91A)
+        "roca" -> Color(0xFFB6A136)
+        "fantasma" -> Color(0xFF735797)
+        "dragón" -> Color(0xFF6F35FC)
+        "siniestro" -> Color(0xFF705746)
+        "acero"  -> Color(0xFFB7B7CE)
+        "hada" -> Color(0xFFD685AD)
         else -> Color(0xFF9E9E9E)
     }
 }
 
 private fun pokemonTypeTextColor(tipo: String): Color {
     return when (tipo.trim().lowercase()) {
-        "eléctrico", "electrico", "electric",
-        "hielo", "ice",
-        "tierra", "ground",
-        "acero", "steel" -> Color(0xFF1C1B1F)
+        "eléctrico", "electrico",
+        "hielo",
+        "tierra",
+        "acero" -> Color(0xFF1C1B1F)
         else -> Color.White
     }
 }
