@@ -8,15 +8,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.example.poketrainer.di.AppContainer
 import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
+import com.example.poketrainer.ui.screens.pokemon.PokemonDetailScreen
+import com.example.poketrainer.ui.screens.pokemon.PokemonDetailViewModel
+import com.example.poketrainer.ui.screens.pokemon.PokemonFormScreen
+import com.example.poketrainer.ui.screens.pokemon.PokemonFormViewModel
+import com.example.poketrainer.ui.screens.pokemon.PokemonListScreen
+import com.example.poketrainer.ui.screens.pokemon.PokemonListViewModel
 
 @Composable
 fun PokeTrainerNavigation(
     container: AppContainer,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val navigator = rememberNavigator(startDestination = AppKey.SplashKey)
 
@@ -26,83 +33,87 @@ fun PokeTrainerNavigation(
         modifier = modifier,
         entryProvider = entryProvider {
             entry<AppKey.SplashKey> {
-                PlaceholderScreen(title = "Splash")
+                TempScreen("Splash")
             }
             entry<AppKey.LoginKey> {
-                PlaceholderScreen(title = "Iniciar Sesión")
+                TempScreen("Iniciar Sesión")
             }
             entry<AppKey.RegisterKey> {
-                PlaceholderScreen(title = "Registro")
+                TempScreen("Registro")
             }
             entry<AppKey.PokemonListKey> {
-                PlaceholderTabScreen(
-                    title = "Mis Pokémon",
+                val viewModel: PokemonListViewModel = viewModel {
+                    PokemonListViewModel(container.pokemonRepository)
+                }
+                PokemonListScreen(
+                    viewModel = viewModel,
                     currentDestination = navigator.currentTopLevel,
                     onNavigate = { navigator.navigateTopLevel(it) },
+                    onPokemonClick = { id -> navigator.navigateTo(AppKey.PokemonDetailKey(id)) },
+                    onAddPokemon = { navigator.navigateTo(AppKey.PokemonFormKey()) }
                 )
             }
             entry<AppKey.PokemonDetailKey> { key ->
-                PlaceholderScreen(title = "Detalle Pokémon #${key.pokemonId}")
+                val viewModel: PokemonDetailViewModel = viewModel(key = "detail_${key.pokemonId}") {
+                    PokemonDetailViewModel(key.pokemonId, container.pokemonRepository)
+                }
+                PokemonDetailScreen(
+                    viewModel = viewModel,
+                    onBack = { navigator.goBack() },
+                    onEditClick = { navigator.navigateTo(AppKey.PokemonFormKey(key.pokemonId)) }
+                )
             }
             entry<AppKey.PokemonFormKey> { key ->
-                PlaceholderScreen(
-                    title = if (key.pokemonId == null) "Capturar Pokémon" else "Editar Pokémon #${key.pokemonId}",
+                val viewModel: PokemonFormViewModel = viewModel(key = "form_${key.pokemonId ?: "new"}") {
+                    PokemonFormViewModel(key.pokemonId, container.pokemonRepository)
+                }
+                PokemonFormScreen(
+                    viewModel = viewModel,
+                    onBack = { navigator.goBack() }
                 )
             }
             entry<AppKey.TrainersListKey> {
-                PlaceholderTabScreen(
+                TempScreen(
                     title = "Entrenadores",
                     currentDestination = navigator.currentTopLevel,
-                    onNavigate = { navigator.navigateTopLevel(it) },
+                    onNavigate = { navigator.navigateTopLevel(it) }
                 )
             }
             entry<AppKey.TrainerDetailKey> { key ->
-                PlaceholderScreen(title = "Detalle Entrenador #${key.trainerId}")
+                TempScreen("Detalle Entrenador #${key.trainerId}")
             }
             entry<AppKey.ProfileKey> {
-                PlaceholderTabScreen(
+                TempScreen(
                     title = "Mi Perfil",
                     currentDestination = navigator.currentTopLevel,
-                    onNavigate = { navigator.navigateTopLevel(it) },
+                    onNavigate = { navigator.navigateTopLevel(it) }
                 )
             }
-        },
+        }
     )
 }
 
 @Composable
-private fun PlaceholderScreen(title: String) {
-    Scaffold { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = title)
-        }
-    }
-}
-
-@Composable
-private fun PlaceholderTabScreen(
+private fun TempScreen(
     title: String,
-    currentDestination: AppKey,
-    onNavigate: (AppKey) -> Unit,
+    currentDestination: AppKey? = null,
+    onNavigate: ((AppKey) -> Unit)? = null
 ) {
     Scaffold(
         bottomBar = {
-            PokeTrainerNavigationBar(
-                currentDestination = currentDestination,
-                onNavigate = onNavigate,
-            )
-        },
-    ) { innerPadding ->
+            if (currentDestination != null && onNavigate != null) {
+                PokeTrainerNavigationBar(
+                    currentDestination = currentDestination,
+                    onNavigate = onNavigate
+                )
+            }
+        }
+    ) { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center,
+                .padding(padding),
+            contentAlignment = Alignment.Center
         ) {
             Text(text = title)
         }
