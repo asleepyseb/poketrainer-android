@@ -43,5 +43,10 @@ fun ConfirmDialog(
                 Text(text = confirmText)
             }
         },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = dismissText)
+            }
+        }
     )
 }
