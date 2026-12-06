@@ -15,6 +15,8 @@ import com.example.poketrainer.di.AppContainer
 import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
 import com.example.poketrainer.ui.screens.pokemon.PokemonDetailScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonDetailViewModel
+import com.example.poketrainer.ui.screens.pokemon.PokemonFormScreen
+import com.example.poketrainer.ui.screens.pokemon.PokemonFormViewModel
 import com.example.poketrainer.ui.screens.pokemon.PokemonListScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonListViewModel
 
@@ -62,8 +64,13 @@ fun PokeTrainerNavigation(
                 )
             }
             entry<AppKey.PokemonFormKey> { key ->
-                val titulo = if (key.pokemonId == null) "Capturar Pokémon" else "Editar Pokémon #${key.pokemonId}"
-                TempScreen(titulo)
+                val viewModel: PokemonFormViewModel = viewModel(key = "form_${key.pokemonId ?: "new"}") {
+                    PokemonFormViewModel(key.pokemonId, container.pokemonRepository)
+                }
+                PokemonFormScreen(
+                    viewModel = viewModel,
+                    onBack = { navigator.goBack() }
+                )
             }
             entry<AppKey.TrainersListKey> {
                 TempScreen(
