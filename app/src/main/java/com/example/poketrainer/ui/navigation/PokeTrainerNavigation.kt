@@ -16,7 +16,7 @@ import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
 @Composable
 fun PokeTrainerNavigation(
     container: AppContainer,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val navigator = rememberNavigator(startDestination = AppKey.SplashKey)
 
@@ -26,83 +26,70 @@ fun PokeTrainerNavigation(
         modifier = modifier,
         entryProvider = entryProvider {
             entry<AppKey.SplashKey> {
-                PlaceholderScreen(title = "Splash")
+                TempScreen("Splash")
             }
             entry<AppKey.LoginKey> {
-                PlaceholderScreen(title = "Iniciar Sesión")
+                TempScreen("Iniciar Sesión")
             }
             entry<AppKey.RegisterKey> {
-                PlaceholderScreen(title = "Registro")
+                TempScreen("Registro")
             }
             entry<AppKey.PokemonListKey> {
-                PlaceholderTabScreen(
+                TempScreen(
                     title = "Mis Pokémon",
                     currentDestination = navigator.currentTopLevel,
-                    onNavigate = { navigator.navigateTopLevel(it) },
+                    onNavigate = { navigator.navigateTopLevel(it) }
                 )
             }
             entry<AppKey.PokemonDetailKey> { key ->
-                PlaceholderScreen(title = "Detalle Pokémon #${key.pokemonId}")
+                TempScreen("Detalle Pokémon #${key.pokemonId}")
             }
             entry<AppKey.PokemonFormKey> { key ->
-                PlaceholderScreen(
-                    title = if (key.pokemonId == null) "Capturar Pokémon" else "Editar Pokémon #${key.pokemonId}",
-                )
+                val titulo = if (key.pokemonId == null) "Capturar Pokémon" else "Editar Pokémon #${key.pokemonId}"
+                TempScreen(titulo)
             }
             entry<AppKey.TrainersListKey> {
-                PlaceholderTabScreen(
+                TempScreen(
                     title = "Entrenadores",
                     currentDestination = navigator.currentTopLevel,
-                    onNavigate = { navigator.navigateTopLevel(it) },
+                    onNavigate = { navigator.navigateTopLevel(it) }
                 )
             }
             entry<AppKey.TrainerDetailKey> { key ->
-                PlaceholderScreen(title = "Detalle Entrenador #${key.trainerId}")
+                TempScreen("Detalle Entrenador #${key.trainerId}")
             }
             entry<AppKey.ProfileKey> {
-                PlaceholderTabScreen(
+                TempScreen(
                     title = "Mi Perfil",
                     currentDestination = navigator.currentTopLevel,
-                    onNavigate = { navigator.navigateTopLevel(it) },
+                    onNavigate = { navigator.navigateTopLevel(it) }
                 )
             }
-        },
+        }
     )
 }
 
 @Composable
-private fun PlaceholderScreen(title: String) {
-    Scaffold { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = title)
-        }
-    }
-}
-
-@Composable
-private fun PlaceholderTabScreen(
+private fun TempScreen(
     title: String,
-    currentDestination: AppKey,
-    onNavigate: (AppKey) -> Unit,
+    currentDestination: AppKey? = null,
+    onNavigate: ((AppKey) -> Unit)? = null
 ) {
     Scaffold(
         bottomBar = {
-            PokeTrainerNavigationBar(
-                currentDestination = currentDestination,
-                onNavigate = onNavigate,
-            )
-        },
-    ) { innerPadding ->
+            if (currentDestination != null && onNavigate != null) {
+                PokeTrainerNavigationBar(
+                    currentDestination = currentDestination,
+                    onNavigate = onNavigate
+                )
+            }
+        }
+    ) { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center,
+                .padding(padding),
+            contentAlignment = Alignment.Center
         ) {
             Text(text = title)
         }
