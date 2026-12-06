@@ -8,10 +8,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.example.poketrainer.di.AppContainer
 import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
+import com.example.poketrainer.ui.screens.pokemon.PokemonDetailScreen
+import com.example.poketrainer.ui.screens.pokemon.PokemonDetailViewModel
+import com.example.poketrainer.ui.screens.pokemon.PokemonListScreen
+import com.example.poketrainer.ui.screens.pokemon.PokemonListViewModel
 
 @Composable
 fun PokeTrainerNavigation(
@@ -35,14 +40,26 @@ fun PokeTrainerNavigation(
                 TempScreen("Registro")
             }
             entry<AppKey.PokemonListKey> {
-                TempScreen(
-                    title = "Mis Pokémon",
+                val viewModel: PokemonListViewModel = viewModel {
+                    PokemonListViewModel(container.pokemonRepository)
+                }
+                PokemonListScreen(
+                    viewModel = viewModel,
                     currentDestination = navigator.currentTopLevel,
-                    onNavigate = { navigator.navigateTopLevel(it) }
+                    onNavigate = { navigator.navigateTopLevel(it) },
+                    onPokemonClick = { id -> navigator.navigateTo(AppKey.PokemonDetailKey(id)) },
+                    onAddPokemon = { navigator.navigateTo(AppKey.PokemonFormKey()) }
                 )
             }
             entry<AppKey.PokemonDetailKey> { key ->
-                TempScreen("Detalle Pokémon #${key.pokemonId}")
+                val viewModel: PokemonDetailViewModel = viewModel(key = "detail_${key.pokemonId}") {
+                    PokemonDetailViewModel(key.pokemonId, container.pokemonRepository)
+                }
+                PokemonDetailScreen(
+                    viewModel = viewModel,
+                    onBack = { navigator.goBack() },
+                    onEditClick = { navigator.navigateTo(AppKey.PokemonFormKey(key.pokemonId)) }
+                )
             }
             entry<AppKey.PokemonFormKey> { key ->
                 val titulo = if (key.pokemonId == null) "Capturar Pokémon" else "Editar Pokémon #${key.pokemonId}"
