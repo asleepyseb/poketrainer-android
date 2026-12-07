@@ -1,24 +1,30 @@
 package com.example.poketrainer.ui.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.example.poketrainer.di.AppContainer
-import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
+import com.example.poketrainer.ui.screens.auth.LoginRoute
+import com.example.poketrainer.ui.screens.auth.LoginViewModel
+import com.example.poketrainer.ui.screens.auth.RegisterRoute
+import com.example.poketrainer.ui.screens.auth.RegisterViewModel
 import com.example.poketrainer.ui.screens.pokemon.PokemonDetailScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonDetailViewModel
 import com.example.poketrainer.ui.screens.pokemon.PokemonFormScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonFormViewModel
 import com.example.poketrainer.ui.screens.pokemon.PokemonListScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonListViewModel
+import com.example.poketrainer.ui.screens.profile.ProfileRoute
+import com.example.poketrainer.ui.screens.profile.ProfileViewModel
+import com.example.poketrainer.ui.screens.splash.SplashRoute
+import com.example.poketrainer.ui.screens.splash.SplashViewModel
+import com.example.poketrainer.ui.screens.trainers.TrainerDetailRoute
+import com.example.poketrainer.ui.screens.trainers.TrainerDetailViewModel
+import com.example.poketrainer.ui.screens.trainers.TrainersListRoute
+import com.example.poketrainer.ui.screens.trainers.TrainersViewModel
+import kotlinx.coroutines.flow.firstOrNull
 
 @Composable
 fun PokeTrainerNavigation(
@@ -33,13 +39,36 @@ fun PokeTrainerNavigation(
         modifier = modifier,
         entryProvider = entryProvider {
             entry<AppKey.SplashKey> {
-                TempScreen("Splash")
+                val viewModel: SplashViewModel = viewModel {
+                    SplashViewModel(
+                        hasSavedToken = { !container.tokenManager.token.firstOrNull().isNullOrBlank() }
+                    )
+                }
+                SplashRoute(
+                    viewModel = viewModel,
+                    onNavigateToHome = { navigator.replaceRoot(AppKey.PokemonListKey) },
+                    onNavigateToLogin = { navigator.replaceRoot(AppKey.LoginKey) }
+                )
             }
             entry<AppKey.LoginKey> {
-                TempScreen("Iniciar Sesión")
+                val viewModel: LoginViewModel = viewModel {
+                    LoginViewModel(container.authRepository)
+                }
+                LoginRoute(
+                    viewModel = viewModel,
+                    onLoginSuccess = { navigator.replaceRoot(AppKey.PokemonListKey) },
+                    onNavigateToRegister = { navigator.navigateTo(AppKey.RegisterKey) }
+                )
             }
             entry<AppKey.RegisterKey> {
-                TempScreen("Registro")
+                val viewModel: RegisterViewModel = viewModel {
+                    RegisterViewModel(container.authRepository)
+                }
+                RegisterRoute(
+                    viewModel = viewModel,
+                    onRegisterSuccess = { navigator.replaceRoot(AppKey.PokemonListKey) },
+                    onNavigateToLogin = { navigator.goBack() }
+                )
             }
             entry<AppKey.PokemonListKey> {
                 val viewModel: PokemonListViewModel = viewModel {
@@ -73,49 +102,40 @@ fun PokeTrainerNavigation(
                 )
             }
             entry<AppKey.TrainersListKey> {
-                TempScreen(
-                    title = "Entrenadores",
+                val viewModel: TrainersViewModel = viewModel {
+                    TrainersViewModel(container.trainerRepository)
+                }
+                TrainersListRoute(
+                    viewModel = viewModel,
                     currentDestination = navigator.currentTopLevel,
-                    onNavigate = { navigator.navigateTopLevel(it) }
+                    onNavigate = { navigator.navigateTopLevel(it) },
+                    onTrainerClick = { id -> navigator.navigateTo(AppKey.TrainerDetailKey(id)) }
                 )
             }
             entry<AppKey.TrainerDetailKey> { key ->
-                TempScreen("Detalle Entrenador #${key.trainerId}")
+                val viewModel: TrainerDetailViewModel = viewModel(key = "trainer_${key.trainerId}") {
+                    TrainerDetailViewModel(key.trainerId, container.trainerRepository)
+                }
+                TrainerDetailRoute(
+                    viewModel = viewModel,
+                    onBack = { navigator.goBack() }
+                )
             }
             entry<AppKey.ProfileKey> {
-                TempScreen(
-                    title = "Mi Perfil",
+                val viewModel: ProfileViewModel = viewModel {
+                    ProfileViewModel(
+                        tokenManager = container.tokenManager,
+                        trainerRepository = container.trainerRepository,
+                        authRepository = container.authRepository
+                    )
+                }
+                ProfileRoute(
+                    viewModel = viewModel,
                     currentDestination = navigator.currentTopLevel,
-                    onNavigate = { navigator.navigateTopLevel(it) }
+                    onNavigate = { navigator.navigateTopLevel(it) },
+                    onLogoutSuccess = { navigator.replaceRoot(AppKey.LoginKey) }
                 )
             }
         }
     )
-}
-
-@Composable
-private fun TempScreen(
-    title: String,
-    currentDestination: AppKey? = null,
-    onNavigate: ((AppKey) -> Unit)? = null
-) {
-    Scaffold(
-        bottomBar = {
-            if (currentDestination != null && onNavigate != null) {
-                PokeTrainerNavigationBar(
-                    currentDestination = currentDestination,
-                    onNavigate = onNavigate
-                )
-            }
-        }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(text = title)
-        }
-    }
 }
