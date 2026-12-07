@@ -11,9 +11,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class RegisterViewModel (
+class RegisterViewModel(
     private val authRepository: AuthRepository
 ) : ViewModel() {
+
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
@@ -43,7 +44,7 @@ class RegisterViewModel (
 
     fun onPasswordConfirmationChange(value: String) {
         _uiState.update {
-            it.copy(passwordConfirmation = value, passwordConfirmationErorr = null, generalError = null)
+            it.copy(passwordConfirmation = value, passwordConfirmationError = null, generalError = null)
         }
     }
 
@@ -54,20 +55,18 @@ class RegisterViewModel (
 
         val nameErr = if (trimmedName.isBlank()) "Ingresa tu nombre de entrenador" else null
         val emailErr = when {
-            trimmedEmail.isBlank() -> "Ingresa tu correo"
-            !trimmedEmail.contains("@") -> "Ingresa un correo valido"
+            trimmedEmail.isBlank() -> "Ingresa tu correo electrónico"
+            !trimmedEmail.contains("@") -> "Ingresa un correo válido"
             else -> null
         }
-
         val passErr = when {
-           current.password.isBlank()  -> "Ingrese una contraseña"
-            current.password.length < 8 -> "la contraseña debe tener al menos 8 caracteres"
+            current.password.isBlank() -> "Ingresa una contraseña"
+            current.password.length < 8 -> "Debe tener al menos 8 caracteres"
             else -> null
         }
-
         val confirmErr = when {
-            current.passwordConfirmation.isBlank() -> "Confirme su contraseña"
-            current.passwordConfirmation != current.password -> "las contraseñas no coinciden"
+            current.passwordConfirmation.isBlank() -> "Confirma tu contraseña"
+            current.passwordConfirmation != current.password -> "Las contraseñas no coinciden"
             else -> null
         }
 
@@ -77,7 +76,7 @@ class RegisterViewModel (
                     nameError = nameErr,
                     emailError = emailErr,
                     passwordError = passErr,
-                    passwordConfirmationErorr = confirmErr,
+                    passwordConfirmationError = confirmErr,
                     generalError = null
                 )
             }
@@ -92,7 +91,7 @@ class RegisterViewModel (
                     emailError = null,
                     regionError = null,
                     passwordError = null,
-                    passwordConfirmationErorr = null,
+                    passwordConfirmationError = null,
                     generalError = null
                 )
             }
@@ -124,7 +123,7 @@ class RegisterViewModel (
                         apiPasswordError
                     ).any { it != null }
 
-                    val showGeneralMessage = if ( result.code == 422 && hasFieldErrors) {
+                    val showGeneralMessage = if (result.code == 422 && hasFieldErrors) {
                         null
                     } else {
                         result.message
@@ -143,9 +142,9 @@ class RegisterViewModel (
                 }
             }
         }
+    }
 
-        fun onRegisterNavigated() {
-            _uiState.update { it.copy(isRegisterSuccess = false) }
-        }
+    fun onRegisterNavigated() {
+        _uiState.update { it.copy(isRegisterSuccess = false) }
     }
 }

@@ -11,7 +11,7 @@ data class RegisterUiState(
     val emailError: String? = null,
     val regionError: String? = null,
     val passwordError: String? = null,
-    val passwordConfirmationErorr: String? = null,
+    val passwordConfirmationError: String? = null,
     val generalError: String? = null,
     val isRegisterSuccess: Boolean = false
 )
