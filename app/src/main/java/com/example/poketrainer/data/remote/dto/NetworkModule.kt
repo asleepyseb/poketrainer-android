@@ -2,6 +2,8 @@ package com.example.poketrainer.data.remote
 
 import com.example.poketrainer.BuildConfig
 import com.example.poketrainer.data.local.TokenManager
+import com.google.gson.FieldNamingPolicy
+import com.google.gson.GsonBuilder
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -17,6 +19,9 @@ object NetworkModule {
             else HttpLoggingInterceptor.Level.NONE
         }
 
+        val gson = GsonBuilder()
+            .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+            .create()
         val client = OkHttpClient.Builder()
             .addInterceptor(AuthInterceptor(tokenManager))
             .addInterceptor(logging)
